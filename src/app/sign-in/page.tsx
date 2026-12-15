@@ -1,6 +1,9 @@
-import type { Metadata } from "next";
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
 import { ArrowRight } from "lucide-react";
 import { AuthForm } from "@/components/auth-form";
 import { Button } from "@/components/ui/button";
@@ -8,11 +11,43 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-export const metadata: Metadata = {
-  title: "Sign in — Pizza Hub",
-};
-
 export default function SignInPage() {
+  const router = useRouter();
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    setLoading(true);
+
+    const form = new FormData(event.currentTarget);
+    try {
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: form.get("email"),
+          password: form.get("password"),
+        }),
+      });
+      const data = await response.json();
+
+      if (!response.ok) {
+        setError(data.error || "Unable to sign in.");
+        return;
+      }
+
+      window.dispatchEvent(new Event("pizzahub-auth-change"));
+      router.push(data.user?.role === "admin" ? "/admin" : "/");
+      router.refresh();
+    } catch {
+      setError("Unable to sign in. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
     <main className="auth-page">
       <div className="auth-background" aria-hidden="true" />
@@ -30,7 +65,7 @@ export default function SignInPage() {
         </CardHeader>
         <CardContent>
           <CardTitle className="auth-title">Welcome back</CardTitle>
-          <AuthForm className="auth-form">
+          <AuthForm className="auth-form" onSubmit={handleSubmit}>
             <div className="auth-field">
               <Label className="auth-label" htmlFor="email">Email address</Label>
               <Input
@@ -53,8 +88,9 @@ export default function SignInPage() {
                 autoComplete="current-password"
               />
             </div>
-            <Button className="auth-submit" type="submit">
-              <span>Sign in</span>
+            {error && <p className="auth-error" role="alert">{error}</p>}
+            <Button className="auth-submit" type="submit" disabled={loading}>
+              <span>{loading ? "Signing in..." : "Sign in"}</span>
               <ArrowRight aria-hidden="true" />
             </Button>
           </AuthForm>

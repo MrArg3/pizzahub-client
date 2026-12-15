@@ -1,6 +1,9 @@
-import type { Metadata } from "next";
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
 import { ArrowRight } from "lucide-react";
 import { AuthForm } from "@/components/auth-form";
 import { Button } from "@/components/ui/button";
@@ -12,11 +15,45 @@ import {
   NativeSelectOption,
 } from "@/components/ui/native-select";
 
-export const metadata: Metadata = {
-  title: "Create an account — Pizza Hub",
-};
-
 export default function RegisterPage() {
+  const router = useRouter();
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    setLoading(true);
+
+    const form = new FormData(event.currentTarget);
+    try {
+      const response = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: form.get("name"),
+          email: form.get("email"),
+          password: form.get("password"),
+          role: form.get("role"),
+        }),
+      });
+      const data = await response.json();
+
+      if (!response.ok) {
+        setError(data.error || "Unable to create account.");
+        return;
+      }
+
+      window.dispatchEvent(new Event("pizzahub-auth-change"));
+      router.push("/");
+      router.refresh();
+    } catch {
+      setError("Unable to create account. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
     <main className="auth-page">
       <div className="auth-background" aria-hidden="true" />
@@ -34,7 +71,7 @@ export default function RegisterPage() {
         </CardHeader>
         <CardContent>
           <CardTitle className="auth-title">Let&apos;s make it official</CardTitle>
-          <AuthForm className="auth-form">
+          <AuthForm className="auth-form" onSubmit={handleSubmit}>
             <div className="auth-field">
               <Label className="auth-label" htmlFor="name">Full name</Label>
               <Input
@@ -84,8 +121,9 @@ export default function RegisterPage() {
                 </NativeSelectOption>
               </NativeSelect>
             </div>
-            <Button className="auth-submit" type="submit">
-              <span>Create my account</span>
+            {error && <p className="auth-error" role="alert">{error}</p>}
+            <Button className="auth-submit" type="submit" disabled={loading}>
+              <span>{loading ? "Creating..." : "Create my account"}</span>
               <ArrowRight aria-hidden="true" />
             </Button>
           </AuthForm>

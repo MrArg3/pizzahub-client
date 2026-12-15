@@ -1,3 +1,11 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
+import {
+  BrowseMenuClient,
+  type BrowseMenuItem,
+} from "@/components/browse-menu-client";
+import { Skeleton } from "@/components/ui/skeleton";
+
 export default function BrowseMenuPage() {
   return (
     <main className="browse-page">
@@ -12,7 +20,6 @@ export default function BrowseMenuPage() {
               Good things are baking at an independent pizzeria near you.
             </span>
           </div>
-
           <div className="browse-pizza-art" aria-hidden="true">
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -34,6 +41,61 @@ export default function BrowseMenuPage() {
           </div>
         </div>
       </section>
+
+      <Suspense fallback={<BrowseMenuSkeleton />}>
+        <BrowseMenuResults />
+      </Suspense>
     </main>
+  );
+}
+
+async function BrowseMenuResults() {
+  await connection();
+
+  const serverUrl =
+    process.env.PIZZAHUB_SERVER_URL || "http://localhost:7000";
+  const response = await fetch(`${serverUrl}/api/menu-items`, {
+    cache: "no-store",
+  });
+
+  if (!response.ok) {
+    throw new Error("Unable to load approved menu items.");
+  }
+
+  const items = (await response.json()) as BrowseMenuItem[];
+  return <BrowseMenuClient items={items} />;
+}
+
+function BrowseMenuSkeleton() {
+  return (
+    <section className="browse-menu-section browse-menu-skeleton">
+      <div className="browse-menu-controls">
+        <Skeleton className="browse-skeleton-control" />
+        <Skeleton className="browse-skeleton-control" />
+        <Skeleton className="browse-skeleton-control" />
+      </div>
+      <div className="browse-category-skeleton">
+        {Array.from({ length: 6 }).map((_, index) => (
+          <Skeleton key={index} className="browse-skeleton-chip" />
+        ))}
+      </div>
+      <div className="browse-menu-heading-row">
+        <Skeleton className="browse-skeleton-heading" />
+        <Skeleton className="browse-skeleton-caption" />
+      </div>
+      <div className="browse-menu-grid">
+        {Array.from({ length: 6 }).map((_, index) => (
+          <div className="browse-menu-card browse-menu-card-skeleton" key={index}>
+            <Skeleton className="browse-skeleton-image" />
+            <div className="browse-menu-card-content">
+              <Skeleton className="browse-skeleton-title" />
+              <Skeleton className="browse-skeleton-line" />
+              <Skeleton className="browse-skeleton-line short" />
+              <Skeleton className="browse-skeleton-vendor" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }
