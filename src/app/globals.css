@@ -145,6 +145,7 @@ button {
 }
 
 .nav-link {
+  position: relative;
   color: #65574D;
   font-size: 12px;
   font-weight: 600;
@@ -153,16 +154,10 @@ button {
 
 .nav-link:hover,
 .nav-link.active {
-  color: #65574D;
+  color: #c9363a;
 }
 
-.dashboard-nav-link {
-  position: relative;
-  color: #b43d3f;
-  animation: dashboard-nav-in 260ms ease both;
-}
-
-.dashboard-nav-link::after {
+.nav-link.active::after {
   content: "";
   position: absolute;
   left: 0;
@@ -171,13 +166,12 @@ button {
   height: 2px;
   border-radius: 999px;
   background: #c9363a;
-  transform: scaleX(0);
+  transform: scaleX(1);
   transform-origin: left;
-  transition: transform 160ms ease;
 }
 
-.dashboard-nav-link:hover::after {
-  transform: scaleX(1);
+.dashboard-nav-link {
+  animation: dashboard-nav-in 260ms ease both;
 }
 
 @keyframes dashboard-nav-in {

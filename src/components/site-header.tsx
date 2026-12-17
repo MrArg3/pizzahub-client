@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { LayoutDashboard, LogOut, UserRound } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -22,6 +23,8 @@ type CurrentUser = {
 };
 
 export function SiteHeader() {
+  const pathname = usePathname();
+  const router = useRouter();
   const [sessionUser, setSessionUser] = useState<CurrentUser | null>(null);
   const [checkingSession, setCheckingSession] = useState(true);
 
@@ -35,7 +38,12 @@ export function SiteHeader() {
   }
 
   useEffect(() => {
-    refreshSession();
+    fetch("/api/auth/me")
+      .then((response) => response.json())
+      .then((data) => setSessionUser(data.user || null))
+      .catch(() => setSessionUser(null))
+      .finally(() => setCheckingSession(false));
+
     const handleAuthChange = () => refreshSession();
     window.addEventListener("pizzahub-auth-change", handleAuthChange);
     return () => window.removeEventListener("pizzahub-auth-change", handleAuthChange);
@@ -45,7 +53,7 @@ export function SiteHeader() {
     await fetch("/api/auth/logout", { method: "POST" });
     setSessionUser(null);
     window.dispatchEvent(new Event("pizzahub-auth-change"));
-    window.location.href = "/";
+    router.replace("/");
   }
 
   const initials = sessionUser?.name
@@ -63,6 +71,25 @@ export function SiteHeader() {
       : sessionUser?.role === "admin"
         ? "Admin"
         : "Customer";
+  const isAdmin = sessionUser?.role === "admin";
+  const dashboardHref = isAdmin ? "/admin" : "/dashboard";
+  const dashboardRoutes = [
+    "/dashboard",
+    "/my-menu",
+    "/add-menu-item",
+    "/customer-orders",
+    "/my-orders",
+    "/subscription",
+    "/profile",
+  ];
+  const homeActive = pathname === "/";
+  const browseActive = pathname === "/browse-menu";
+  const dashboardActive =
+    (isAdmin && pathname.startsWith("/admin")) ||
+    (!isAdmin &&
+      dashboardRoutes.some(
+        (route) => pathname === route || pathname.startsWith(`${route}/`),
+      ));
 
   return (
     <header className="site-header">
@@ -79,14 +106,26 @@ export function SiteHeader() {
         </Link>
 
         <div className="nav-links">
-          <Link className="nav-link active" href="/">
+          <Link
+            className={`nav-link ${homeActive ? "active" : ""}`}
+            href="/"
+            aria-current={homeActive ? "page" : undefined}
+          >
             Home
           </Link>
-          <Link className="nav-link" href="/browse-menu">
+          <Link
+            className={`nav-link ${browseActive ? "active" : ""}`}
+            href="/browse-menu"
+            aria-current={browseActive ? "page" : undefined}
+          >
             Browse menu
           </Link>
           {!checkingSession && sessionUser ? (
-            <Link className="nav-link dashboard-nav-link" href="/dashboard">
+            <Link
+              className={`nav-link dashboard-nav-link ${dashboardActive ? "active" : ""}`}
+              href={dashboardHref}
+              aria-current={dashboardActive ? "page" : undefined}
+            >
               Dashboard
             </Link>
           ) : null}
@@ -147,7 +186,7 @@ export function SiteHeader() {
 
                 <DropdownMenuItem
                   className="profile-menu-item"
-                  render={<Link href="/dashboard" />}
+                  render={<Link href={dashboardHref} />}
                 >
                   <LayoutDashboard aria-hidden="true" />
                   Dashboard
