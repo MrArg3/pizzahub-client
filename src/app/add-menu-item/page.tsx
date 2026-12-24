@@ -83,7 +83,7 @@ export default function AddMenuItemPage() {
       });
       const data = await response.json();
       if (!response.ok) {
-        setError(data.error || "Unable to submit the menu item.");
+        // setError(data.error || "Unable to submit the menu item.");
         return;
       }
 
@@ -228,7 +228,7 @@ export default function AddMenuItemPage() {
 
               <div className="add-menu-form-grid">
                 <div className="add-menu-field">
-                  <Label htmlFor="item-price">Price ($)</Label>
+                  <Label htmlFor="item-price">Price (৳)</Label>
                   <Input
                     id="item-price"
                     name="price"
