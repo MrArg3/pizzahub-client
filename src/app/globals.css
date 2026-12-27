@@ -5039,6 +5039,11 @@ button {
   font-weight: 600;
 }
 
+.auth-label span {
+  color: #777;
+  font-weight: 400;
+}
+
 .auth-input,
 .auth-select {
   width: 100%;
@@ -5068,6 +5073,29 @@ button {
 .auth-select:focus {
   border-color: #c9363a;
   box-shadow: 0 0 0 3px rgb(201 54 58 / 8%);
+}
+
+.auth-file-input {
+  padding: 10px 12px;
+  cursor: pointer;
+}
+
+.auth-file-input::file-selector-button {
+  margin-right: 12px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: #f4ded7;
+  color: #9f3838;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.auth-field-help {
+  margin: -2px 0 0;
+  color: #777;
+  font-size: 10px;
 }
 
 .auth-submit {

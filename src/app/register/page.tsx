@@ -29,13 +29,7 @@ export default function RegisterPage() {
     try {
       const response = await fetch("/api/auth/register", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: form.get("name"),
-          email: form.get("email"),
-          password: form.get("password"),
-          role: form.get("role"),
-        }),
+        body: form,
       });
       const data = await response.json();
 
@@ -120,6 +114,19 @@ export default function RegisterPage() {
                   A pizzeria owner (Vendor)
                 </NativeSelectOption>
               </NativeSelect>
+            </div>
+            <div className="auth-field">
+              <Label className="auth-label" htmlFor="profileImage">
+                Profile picture <span>(optional)</span>
+              </Label>
+              <Input
+                className="auth-file-input"
+                id="profileImage"
+                name="profileImage"
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif"
+              />
+              <p className="auth-field-help">JPEG, PNG, WebP, or GIF up to 5 MB.</p>
             </div>
             {error && <p className="auth-error" role="alert">{error}</p>}
             <Button className="auth-submit" type="submit" disabled={loading}>
