@@ -4114,6 +4114,8 @@ button {
 }
 
 .favorite-pizza-image img {
+  width: 100%;
+  height: 100%;
   object-fit: cover;
   transition: transform 300ms ease;
 }
@@ -4262,6 +4264,17 @@ button {
 
 .favorite-pizza-details:hover span {
   transform: translateX(3px);
+}
+
+.neighborhood-favorites-error {
+  margin: 0;
+  padding: 28px;
+  border: 1px solid #eadfd3;
+  border-radius: 14px;
+  background: #fff;
+  color: #796a60;
+  font-size: 13px;
+  text-align: center;
 }
 
 .pizza-steps {
