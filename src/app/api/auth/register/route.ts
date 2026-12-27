@@ -1,7 +1,5 @@
 import { NextResponse } from "next/server";
-import bcrypt from "bcryptjs";
-import { getAuthDb } from "@/lib/mongodb";
-import { createSession } from "@/lib/auth";
+import { auth } from "@/lib/auth";
 
 const MAX_PROFILE_IMAGE_SIZE = 5 * 1024 * 1024;
 const ALLOWED_PROFILE_IMAGE_TYPES = new Set([
@@ -62,7 +60,18 @@ export async function POST(request: Request) {
     const name = String(formData.get("name") || "").trim();
     const email = String(formData.get("email") || "").trim().toLowerCase();
     const password = String(formData.get("password") || "");
-    const role = formData.get("role") === "vendor" ? "vendor" : "customer";
+    const requestedRole = formData.get("role");
+    if (
+      requestedRole !== null &&
+      requestedRole !== "user" &&
+      requestedRole !== "vendor"
+    ) {
+      return NextResponse.json(
+        { error: "Only user and vendor signup roles are allowed." },
+        { status: 400 },
+      );
+    }
+    const role = requestedRole === "vendor" ? "vendor" : "user";
     const profileImageEntry = formData.get("profileImage");
 
     if (name.length < 2) {
@@ -93,42 +102,16 @@ export async function POST(request: Request) {
       profileImage = await uploadProfileImage(profileImageEntry);
     }
 
-    const db = await getAuthDb();
-    const users = db.collection("users");
-    await users.createIndex({ email: 1 }, { unique: true });
-    const existingUser = await users.findOne({ email });
-    if (existingUser) {
-      return NextResponse.json({ error: "An account with this email already exists." }, { status: 409 });
-    }
-
-    const passwordHash = await bcrypt.hash(password, 12);
-    const result = await users.insertOne({
-      name,
-      email,
-      passwordHash,
-      role,
-      profileImage,
-      plan: "free",
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    });
-
-    await createSession({
-      id: result.insertedId.toString(),
-      name,
-      email,
-      role,
-      profileImage,
-    });
-
-    return NextResponse.json({
-      user: {
-        id: result.insertedId.toString(),
+    return auth.api.signUpEmail({
+      body: {
         name,
         email,
+        password,
         role,
-        profileImage,
+        image: profileImage || undefined,
       },
+      headers: request.headers,
+      asResponse: true,
     });
   } catch {
     console.error("Registration failed.");

@@ -105,9 +105,9 @@ export default function RegisterPage() {
                 className="auth-select"
                 id="role"
                 name="role"
-                defaultValue="customer"
+                defaultValue="user"
               >
-                <NativeSelectOption value="customer">
+                <NativeSelectOption value="user">
                   A pizza lover (Customer)
                 </NativeSelectOption>
                 <NativeSelectOption value="vendor">

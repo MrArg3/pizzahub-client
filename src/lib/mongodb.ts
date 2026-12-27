@@ -25,3 +25,7 @@ export async function getAuthDb() {
   const mongoClient = await clientPromise;
   return mongoClient.db(process.env.MONGODB_DB || "pizzahub");
 }
+
+export async function getMongoClient() {
+  return clientPromise;
+}

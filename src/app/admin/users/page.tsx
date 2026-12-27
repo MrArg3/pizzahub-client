@@ -12,7 +12,7 @@ type AdminUser = {
   id: string;
   name: string;
   email: string;
-  role: "customer" | "vendor";
+  role: "user" | "vendor";
   status: "active" | "blocked";
   plan: "free" | "premium";
 };

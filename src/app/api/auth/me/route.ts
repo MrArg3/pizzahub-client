@@ -14,6 +14,7 @@ export async function GET() {
       email: session.email,
       role: session.role,
       profileImage: session.profileImage || "",
+      premium: session.premium === true,
     },
   });
 }

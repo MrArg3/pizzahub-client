@@ -22,13 +22,12 @@ import { Separator } from "@/components/ui/separator";
 
 type SubscriptionUser = {
   name: string;
-  role: "customer" | "vendor";
-  plan?: "free" | "premium";
+  role: "user" | "vendor";
+  premium?: boolean;
 };
 
 export default function SubscriptionPage() {
   const [user, setUser] = useState<SubscriptionUser | null>(null);
-  const [upgrading, setUpgrading] = useState(false);
   const [message, setMessage] = useState("");
 
   useEffect(() => {
@@ -53,32 +52,6 @@ export default function SubscriptionPage() {
     window.location.href = "/";
   }
 
-  async function handleUpgrade() {
-    setUpgrading(true);
-    setMessage("");
-
-    try {
-      const response = await fetch("/api/auth/profile", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plan: "premium" }),
-      });
-      const data = await response.json();
-
-      if (!response.ok) {
-        setMessage(data.error || "Unable to upgrade this account.");
-        return;
-      }
-
-      setUser(data.user);
-      setMessage("Your Premium plan is active.");
-    } catch {
-      setMessage("Unable to upgrade this account.");
-    } finally {
-      setUpgrading(false);
-    }
-  }
-
   const displayName = user?.name || "Pizza Chef";
   const initials =
     displayName
@@ -87,7 +60,7 @@ export default function SubscriptionPage() {
       .map((part) => part[0])
       .join("")
       .toUpperCase() || "PC";
-  const isPremium = user?.plan === "premium";
+  const isPremium = user?.premium === true;
 
   return (
     <main className="dashboard-shell">
@@ -231,18 +204,13 @@ export default function SubscriptionPage() {
               <Button
                 type="button"
                 className="subscription-premium-button"
-                onClick={handleUpgrade}
-                disabled={isPremium || upgrading}
+                disabled
               >
-                {isPremium
-                  ? "Premium is active"
-                  : upgrading
-                    ? "Activating..."
-                    : "Upgrade to Premium"}
+                {isPremium ? "Premium is active" : "Payment verification required"}
                 {!isPremium ? <ArrowRight aria-hidden="true" /> : <Check aria-hidden="true" />}
               </Button>
               <p className="subscription-demo-note">
-                Demo checkout — no payment is collected.
+                Premium status is activated only after verified Stripe payment.
               </p>
               {message ? (
                 <p className="subscription-message" role="status">{message}</p>

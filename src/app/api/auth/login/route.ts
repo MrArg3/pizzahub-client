@@ -1,7 +1,5 @@
 import { NextResponse } from "next/server";
-import bcrypt from "bcryptjs";
-import { getAuthDb } from "@/lib/mongodb";
-import { createSession } from "@/lib/auth";
+import { auth } from "@/lib/auth";
 
 export async function POST(request: Request) {
   try {
@@ -13,33 +11,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Email and password are required." }, { status: 400 });
     }
 
-    const db = await getAuthDb();
-    const user = await db.collection("users").findOne({ email });
-    if (!user || typeof user.passwordHash !== "string") {
-      return NextResponse.json({ error: "Invalid email or password." }, { status: 401 });
-    }
-
-    const passwordMatches = await bcrypt.compare(password, user.passwordHash);
-    if (!passwordMatches) {
-      return NextResponse.json({ error: "Invalid email or password." }, { status: 401 });
-    }
-
-    const role =
-      user.role === "vendor"
-        ? "vendor"
-        : user.role === "admin"
-          ? "admin"
-          : "customer";
-    await createSession({
-      id: user._id.toString(),
-      name: String(user.name),
-      email,
-      role,
-      profileImage: typeof user.profileImage === "string" ? user.profileImage : "",
-    });
-
-    return NextResponse.json({
-      user: { id: user._id.toString(), name: String(user.name), email, role },
+    return auth.api.signInEmail({
+      body: { email, password },
+      headers: request.headers,
+      asResponse: true,
     });
   } catch (error) {
     console.error("Login failed:", error);

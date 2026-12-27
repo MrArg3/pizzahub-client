@@ -15,7 +15,7 @@ type ProfileUser = {
   id: string;
   name: string;
   email: string;
-  role: "customer" | "vendor" | "admin";
+  role: "user" | "vendor" | "admin";
   profileImage: string;
 };
 

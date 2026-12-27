@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { ArrowRight } from "lucide-react";
 import { AuthForm } from "@/components/auth-form";
+import { authClient } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -15,6 +16,7 @@ export default function SignInPage() {
   const router = useRouter();
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -45,6 +47,21 @@ export default function SignInPage() {
       setError("Unable to sign in. Please try again.");
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleGoogleSignIn() {
+    setError("");
+    setGoogleLoading(true);
+
+    try {
+      await authClient.signIn.social({
+        provider: "google",
+        callbackURL: "/",
+      });
+    } catch {
+      setError("Google sign-in is unavailable. Please try again.");
+      setGoogleLoading(false);
     }
   }
 
@@ -92,6 +109,19 @@ export default function SignInPage() {
             <Button className="auth-submit" type="submit" disabled={loading}>
               <span>{loading ? "Signing in..." : "Sign in"}</span>
               <ArrowRight aria-hidden="true" />
+            </Button>
+            <div className="auth-divider">
+              <span>or</span>
+            </div>
+            <Button
+              className="auth-google-button"
+              type="button"
+              variant="outline"
+              onClick={handleGoogleSignIn}
+              disabled={googleLoading || loading}
+            >
+              <span aria-hidden="true">G</span>
+              {googleLoading ? "Connecting..." : "Continue with Google"}
             </Button>
           </AuthForm>
           <p className="auth-switch">

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { headers } from 'next/headers'
+import { stripe } from '@/lib/stripe';
 
-import { stripe } from '../../../lib/stripe'
 
 export async function POST() {
   try {
@@ -13,7 +13,7 @@ export async function POST() {
       line_items: [
         {
           // Provide the exact Price ID (for example, price_1234) of the product you want to sell
-          price: '{{PRICE_ID}}',
+          price: 'price_1UrGecJullRyBDjVulVaIbQm',
           quantity: 1,
         },
       ],
@@ -23,11 +23,12 @@ export async function POST() {
       // Provide a name (for example, hosted_web_0001) to label this Checkout integration and measure its conversion independently
       integration_identifier: '{{INTEGRATION_ID}}',
     });
-    return NextResponse.redirect(session.url, 303)
+    return NextResponse.redirect(session.url as string, 303)
   } catch (err) {
+const error = err as Error & { statusCode?: number }
     return NextResponse.json(
-      { error: err.message },
-      { status: err.statusCode || 500 }
+      { error: error.message },
+      { status: error.statusCode || 500 }
     )
   }
 }
