@@ -4019,6 +4019,251 @@ button {
   height: 20px;
 }
 
+.neighborhood-favorites {
+  background: #fffaf4;
+  color: #2f2a24;
+}
+
+.neighborhood-favorites-inner {
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: 70px 5px 86px;
+}
+
+.neighborhood-favorites-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 38px;
+}
+
+.neighborhood-favorites-eyebrow {
+  margin: 0 0 16px;
+  color: #c9363a;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.neighborhood-favorites h2 {
+  margin: 0;
+  color: #30271f;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 52px;
+  line-height: 1.02;
+  font-weight: 500;
+}
+
+.neighborhood-favorites h2 em {
+  color: #c9363a;
+  font-weight: 500;
+}
+
+.neighborhood-favorites-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 8px;
+  color: #c9363a;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.neighborhood-favorites-link span {
+  width: 25px;
+  height: 25px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #eadbd5;
+  border-radius: 50%;
+  transition: transform 160ms ease;
+}
+
+.neighborhood-favorites-link:hover span {
+  transform: translateX(3px);
+}
+
+.neighborhood-favorites-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.favorite-pizza-card {
+  overflow: hidden;
+  border: 1px solid #eadfd3;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 12px 30px rgb(74 50 35 / 7%);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.favorite-pizza-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 36px rgb(74 50 35 / 12%);
+}
+
+.favorite-pizza-image {
+  position: relative;
+  height: 236px;
+  overflow: hidden;
+  background: #f1e9df;
+}
+
+.favorite-pizza-image img {
+  object-fit: cover;
+  transition: transform 300ms ease;
+}
+
+.favorite-pizza-card:hover .favorite-pizza-image img {
+  transform: scale(1.035);
+}
+
+.favorite-pizza-heart {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgb(95 72 56 / 10%);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 94%);
+  color: #54463c;
+  font-size: 23px;
+  line-height: 1;
+  box-shadow: 0 4px 12px rgb(64 39 24 / 12%);
+}
+
+.favorite-pizza-category {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  padding: 7px 10px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 94%);
+  color: #8b4d42;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.favorite-pizza-content {
+  padding: 15px 16px 16px;
+}
+
+.favorite-pizza-title {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.favorite-pizza-title h3 {
+  margin: 0;
+  color: #30271f;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 21px;
+  line-height: 1.2;
+  font-weight: 700;
+}
+
+.favorite-pizza-title strong {
+  color: #c9363a;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.favorite-pizza-vendor {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 12px 0;
+  border-top: 1px solid #f1ece5;
+  border-bottom: 1px solid #f1ece5;
+}
+
+.favorite-pizza-vendor > span {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #f4ded7;
+  color: #b34a43;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.favorite-pizza-vendor > div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.favorite-pizza-vendor strong {
+  overflow: hidden;
+  color: #594d44;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.favorite-pizza-vendor small {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  overflow: hidden;
+  color: #978d84;
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.favorite-pizza-vendor small svg {
+  width: 11px;
+  height: 11px;
+  flex: 0 0 auto;
+}
+
+.favorite-pizza-vendor b {
+  color: #c9363a;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.favorite-pizza-details {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+  color: #c9363a;
+  font-size: 11px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.favorite-pizza-details span {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #eadbd5;
+  border-radius: 50%;
+  transition: transform 160ms ease;
+}
+
+.favorite-pizza-details:hover span {
+  transform: translateX(3px);
+}
+
 .pizza-steps {
   background: #fffaf4;
   color: #292929;
@@ -4387,6 +4632,18 @@ button {
     border-bottom: 0;
   }
 
+  .neighborhood-favorites-inner {
+    padding: 56px 24px 68px;
+  }
+
+  .neighborhood-favorites h2 {
+    font-size: 46px;
+  }
+
+  .neighborhood-favorites-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .pizza-steps-inner {
     padding: 48px 24px 64px;
   }
@@ -4538,6 +4795,37 @@ button {
   .hero-benefit-icon svg {
     width: 17px;
     height: 17px;
+  }
+
+  .neighborhood-favorites-inner {
+    padding: 44px 20px 56px;
+  }
+
+  .neighborhood-favorites-header {
+    align-items: flex-start;
+    flex-direction: column;
+    margin-bottom: 28px;
+  }
+
+  .neighborhood-favorites-eyebrow {
+    margin-bottom: 12px;
+    font-size: 9px;
+  }
+
+  .neighborhood-favorites h2 {
+    font-size: 38px;
+  }
+
+  .neighborhood-favorites-link {
+    margin: 0;
+  }
+
+  .neighborhood-favorites-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .favorite-pizza-image {
+    height: 220px;
   }
 
   .pizza-steps-inner {
