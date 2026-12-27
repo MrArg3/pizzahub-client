@@ -115,19 +115,6 @@ export default function RegisterPage() {
                 </NativeSelectOption>
               </NativeSelect>
             </div>
-            <div className="auth-field">
-              <Label className="auth-label" htmlFor="profileImage">
-                Profile picture <span>(optional)</span>
-              </Label>
-              <Input
-                className="auth-file-input"
-                id="profileImage"
-                name="profileImage"
-                type="file"
-                accept="image/jpeg,image/png,image/webp,image/gif"
-              />
-              <p className="auth-field-help">JPEG, PNG, WebP, or GIF up to 5 MB.</p>
-            </div>
             {error && <p className="auth-error" role="alert">{error}</p>}
             <Button className="auth-submit" type="submit" disabled={loading}>
               <span>{loading ? "Creating..." : "Create my account"}</span>

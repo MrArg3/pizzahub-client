@@ -45,8 +45,12 @@ export default function CustomerOrdersPage() {
   }, []);
 
   async function handleLogout() {
-    await fetch("/api/auth/logout", { method: "POST" });
-    window.location.href = "/";
+    await fetch("/api/auth/logout", {
+      method: "POST",
+      cache: "no-store",
+    });
+    window.dispatchEvent(new Event("pizzahub-auth-change"));
+    window.location.href = "/sign-in";
   }
 
   const initials =

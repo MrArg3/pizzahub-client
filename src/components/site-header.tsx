@@ -50,10 +50,14 @@ export function SiteHeader() {
   }, []);
 
   async function handleLogout() {
-    await fetch("/api/auth/logout", { method: "POST" });
+    await fetch("/api/auth/logout", {
+      method: "POST",
+      cache: "no-store",
+    });
     setSessionUser(null);
     window.dispatchEvent(new Event("pizzahub-auth-change"));
-    router.replace("/");
+    router.replace("/sign-in");
+    router.refresh();
   }
 
   const initials = sessionUser?.name

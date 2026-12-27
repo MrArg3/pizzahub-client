@@ -88,9 +88,12 @@ export default function ProfilePage() {
   }
 
   async function handleLogout() {
-    await fetch("/api/auth/logout", { method: "POST" });
+    await fetch("/api/auth/logout", {
+      method: "POST",
+      cache: "no-store",
+    });
     window.dispatchEvent(new Event("pizzahub-auth-change"));
-    window.location.href = "/";
+    window.location.href = "/sign-in";
   }
 
   if (loading) {

@@ -40,8 +40,13 @@ export function AdminShell({ active, children }: AdminShellProps) {
   }, [router]);
 
   async function handleLogout() {
-    await fetch("/api/auth/logout", { method: "POST" });
-    router.replace("/");
+    await fetch("/api/auth/logout", {
+      method: "POST",
+      cache: "no-store",
+    });
+    window.dispatchEvent(new Event("pizzahub-auth-change"));
+    router.replace("/sign-in");
+    router.refresh();
   }
 
   const initials =
