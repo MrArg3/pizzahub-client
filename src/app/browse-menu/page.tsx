@@ -85,9 +85,9 @@ function BrowseMenuSkeleton() {
       </div>
       <div className="browse-menu-grid">
         {Array.from({ length: 6 }).map((_, index) => (
-          <div className="browse-menu-card browse-menu-card-skeleton" key={index}>
+          <div className="favorite-pizza-card browse-menu-card-skeleton" key={index}>
             <Skeleton className="browse-skeleton-image" />
-            <div className="browse-menu-card-content">
+            <div className="favorite-pizza-content">
               <Skeleton className="browse-skeleton-title" />
               <Skeleton className="browse-skeleton-line" />
               <Skeleton className="browse-skeleton-line short" />

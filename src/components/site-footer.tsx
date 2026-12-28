@@ -37,7 +37,7 @@ export function SiteFooter() {
         <div className="footer-column footer-contact">
           <h2>Say hello</h2>
           <a href="mailto:hello@pizzahub.demo">contract@pizzahub.me</a>
-          <span>Brooklyn, New York</span>
+          <span>Dhaka, Bangladesh</span>
           <div className="social-links" aria-label="Social media">
             <a href="#" aria-label="Instagram">ig</a>
             <a href="#" aria-label="Facebook">f</a>

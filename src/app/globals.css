@@ -2030,7 +2030,7 @@ button {
 
 .subscription-price strong {
   font-family: Georgia, "Times New Roman", serif;
-  font-size: 38px;
+  font-size: 15px;
   line-height: 1;
 }
 
@@ -4042,7 +4042,7 @@ button {
   margin: 0 0 16px;
   color: #c9363a;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 400;
   letter-spacing: 0.18em;
   text-transform: uppercase;
 }
@@ -4242,14 +4242,19 @@ button {
 }
 
 .favorite-pizza-details {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
   display: flex;
   align-items: center;
   justify-content: space-between;
   margin-top: 12px;
   color: #c9363a;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 400;
   text-decoration: none;
+  cursor: pointer;
 }
 
 .favorite-pizza-details span {
@@ -4264,6 +4269,67 @@ button {
 
 .favorite-pizza-details:hover span {
   transform: translateX(3px);
+}
+
+.favorite-detail-toast {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 100;
+  min-width: 290px;
+  max-width: calc(100vw - 44px);
+  min-height: 48px;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border-radius: 12px;
+  background: #303030;
+  color: #fff;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 24%);
+  animation: favorite-toast-in 180ms ease-out;
+}
+
+.favorite-detail-toast-icon {
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #65b06a;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.favorite-detail-toast strong {
+  flex: 1;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.favorite-detail-toast button {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #b8b8b8;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+@keyframes favorite-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .neighborhood-favorites-error {
@@ -4839,6 +4905,14 @@ button {
 
   .favorite-pizza-image {
     height: 220px;
+  }
+
+  .favorite-detail-toast {
+    right: 14px;
+    bottom: 14px;
+    left: 14px;
+    min-width: 0;
+    max-width: none;
   }
 
   .pizza-steps-inner {

@@ -32,8 +32,13 @@ type CurrentUser = {
   role: string;
 };
 
+type VendorMenuItem = {
+  status?: string;
+};
+
 export default function DashboardPage() {
   const [user, setUser] = useState<CurrentUser | null>(null);
+  const [vendorMenuItems, setVendorMenuItems] = useState<VendorMenuItem[]>([]);
 
   useEffect(() => {
     fetch("/api/auth/me")
@@ -44,6 +49,15 @@ export default function DashboardPage() {
           return;
         }
         setUser(data.user || null);
+
+        if (data.user?.role === "vendor") {
+          fetch("/api/vendor/menu-items", { cache: "no-store" })
+            .then((response) => response.json())
+            .then((items) => {
+              if (Array.isArray(items)) setVendorMenuItems(items);
+            })
+            .catch(() => setVendorMenuItems([]));
+        }
       })
       .catch(() => setUser(null));
   }, []);
@@ -67,6 +81,12 @@ export default function DashboardPage() {
     .toUpperCase();
   const role = user?.role === "vendor" ? "Vendor" : "Customer";
   const isVendor = user?.role === "vendor";
+  const pendingMenuItems = vendorMenuItems.filter(
+    (item) => String(item.status || "").toLowerCase() === "pending",
+  ).length;
+  const activeMenuItems = vendorMenuItems.filter(
+    (item) => String(item.status || "").toLowerCase() === "approved",
+  ).length;
 
   const stats = [
     {
@@ -101,22 +121,22 @@ export default function DashboardPage() {
   const vendorStats = [
     {
       label: "Menu items",
-      value: "0",
+      value: String(vendorMenuItems.length),
       detail: "Your full menu",
       icon: UtensilsCrossed,
       tone: "pepper",
     },
     {
       label: "Active items",
-      value: "0",
+      value: String(activeMenuItems),
       detail: "Ready to order",
       icon: PackageCheck,
       tone: "gold",
     },
     {
-      label: "Pending orders",
-      value: "0",
-      detail: "Waiting for your review",
+      label: "Pending items",
+      value: String(pendingMenuItems),
+      detail: "Waiting for admin review",
       icon: Clock3,
       tone: "sage",
     },

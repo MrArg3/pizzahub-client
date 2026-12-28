@@ -1,8 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { MapPin, Search, Sparkles, Star } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { MapPin, Search, Sparkles } from "lucide-react";
+import { FavoriteCardDetails } from "@/components/favorite-card-details";
 import { Input } from "@/components/ui/input";
 import {
   NativeSelect,
@@ -151,36 +151,49 @@ export function BrowseMenuClient({ items }: BrowseMenuClientProps) {
       {visibleItems.length ? (
         <div className="browse-menu-grid">
           {visibleItems.map((item) => (
-            <article className="browse-menu-card" key={item.id}>
-              <div className="browse-menu-image">
+            <article className="favorite-pizza-card" key={item.id}>
+              <div className="favorite-pizza-image">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={item.imageUrl || "/file.svg"} alt={item.name} />
-                <Badge variant="secondary" className="browse-menu-category">
-                  {item.category}
-                </Badge>
-                {item.featured ? (
-                  <Badge variant="secondary" className="browse-menu-featured">
-                    <Star aria-hidden="true" />
-                    Featured
-                  </Badge>
-                ) : null}
+                <span className="favorite-pizza-heart" aria-hidden="true">
+                  ♡
+                </span>
+                <span className="favorite-pizza-category">
+                  {item.category || "Local favorite"}
+                </span>
               </div>
-              <div className="browse-menu-card-content">
-                <div className="browse-menu-title-row">
+              <div className="favorite-pizza-content">
+                <div className="favorite-pizza-title">
                   <h3>{item.name}</h3>
                   <strong>${Number(item.price).toFixed(2)}</strong>
                 </div>
-                <p>{item.description}</p>
-                <div className="browse-menu-vendor">
-                  <span>{item.vendorName.charAt(0).toUpperCase() || "P"}</span>
+                <div className="favorite-pizza-vendor">
+                  <span>
+                    {(item.vendorName || "P").charAt(0).toUpperCase()}
+                  </span>
                   <div>
                     <strong>{item.vendorName || "Local pizzeria"}</strong>
                     <small>
-                      <MapPin aria-hidden="true" />
-                      {item.location}
+                      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path
+                          d="M12 21s7-6.7 7-12A7 7 0 1 0 5 9c0 5.3 7 12 7 12Z"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                        />
+                        <circle
+                          cx="12"
+                          cy="9"
+                          r="2.3"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                        />
+                      </svg>
+                      {item.location || "Neighborhood favorite"}
                     </small>
                   </div>
+                  <b>{item.featured ? "★ Featured" : "Local favorite"}</b>
                 </div>
+                <FavoriteCardDetails />
               </div>
             </article>
           ))}

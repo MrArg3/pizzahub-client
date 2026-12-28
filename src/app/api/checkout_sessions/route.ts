@@ -2,11 +2,32 @@ import { NextResponse } from 'next/server'
 import { headers } from 'next/headers'
 import { stripe } from '@/lib/stripe';
 
+function getErrorDetails(error: unknown) {
+  if (error instanceof Error) {
+    const statusCode =
+      "statusCode" in error && typeof error.statusCode === "number"
+        ? error.statusCode
+        : 500;
+    return { message: error.message, statusCode };
+  }
+
+  return { message: "Unable to create checkout session.", statusCode: 500 };
+}
 
 export async function POST() {
   try {
     const headersList = await headers()
-    const origin = headersList.get('origin')
+    const origin =
+      headersList.get('origin') ||
+      headersList.get('x-forwarded-host') ||
+      headersList.get('host')
+
+    if (!origin) {
+      return NextResponse.json(
+        { error: "Unable to determine the checkout URL." },
+        { status: 400 },
+      )
+    }
 
     // Create Checkout Sessions from body params.
     const session = await stripe.checkout.sessions.create({
@@ -23,12 +44,20 @@ export async function POST() {
       // Provide a name (for example, hosted_web_0001) to label this Checkout integration and measure its conversion independently
       integration_identifier: '{{INTEGRATION_ID}}',
     });
-    return NextResponse.redirect(session.url as string, 303)
-  } catch (err) {
-const error = err as Error & { statusCode?: number }
+
+    if (!session.url) {
+      return NextResponse.json(
+        { error: "Stripe did not return a checkout URL." },
+        { status: 502 },
+      )
+    }
+
+    return NextResponse.redirect(session.url, 303)
+  } catch (error) {
+    const details = getErrorDetails(error)
     return NextResponse.json(
-      { error: error.message },
-      { status: error.statusCode || 500 }
+      { error: details.message },
+      { status: details.statusCode }
     )
   }
 }

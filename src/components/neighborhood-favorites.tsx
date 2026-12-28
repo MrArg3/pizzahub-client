@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import type { BrowseMenuItem } from "@/components/browse-menu-client";
+import { FavoriteCardDetails } from "@/components/favorite-card-details";
 
 export async function NeighborhoodFavorites() {
   await connection();
@@ -102,10 +103,7 @@ export async function NeighborhoodFavorites() {
                     <b>{item.featured ? "★ Featured" : "Local favorite"}</b>
                   </div>
 
-                  <Link className="favorite-pizza-details" href="/browse-menu">
-                    View details
-                    <span aria-hidden="true">→</span>
-                  </Link>
+                  <FavoriteCardDetails />
                 </div>
               </article>
             ))}
