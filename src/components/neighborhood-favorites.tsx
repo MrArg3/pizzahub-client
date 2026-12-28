@@ -1,31 +1,31 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { connection } from "next/server";
-import type { BrowseMenuItem } from "@/components/browse-menu-client";
+import type { BrowseMenuItem } from "@/lib/menu-item";
 import { FavoriteCardDetails } from "@/components/favorite-card-details";
 
-export async function NeighborhoodFavorites() {
-  await connection();
+export function NeighborhoodFavorites() {
+  const [items, setItems] = useState<BrowseMenuItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
-  let items: BrowseMenuItem[] = [];
-  let loadError = false;
-
-  try {
-    const serverUrl =
-      process.env.PIZZAHUB_SERVER_URL || "http://localhost:7000";
-    const response = await fetch(`${serverUrl}/api/menu-items`, {
-      cache: "no-store",
-    });
-
-    if (!response.ok) {
-      loadError = true;
-    } else {
-      items = ((await response.json()) as BrowseMenuItem[])
-        .filter((item) => item.id && item.name)
-        .slice(0, 6);
-    }
-  } catch {
-    loadError = true;
-  }
+  useEffect(() => {
+    fetch("/api/menu-items", { cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) {
+          throw new Error("Unable to load browse menu items.");
+        }
+        const data = (await response.json()) as BrowseMenuItem[];
+        setItems(
+          data
+            .filter((item) => item.id && item.name)
+            .slice(0, 6),
+        );
+      })
+      .catch(() => setLoadError(true))
+      .finally(() => setLoading(false));
+  }, []);
 
   return (
     <section className="neighborhood-favorites" aria-labelledby="favorites-title">
@@ -48,7 +48,11 @@ export async function NeighborhoodFavorites() {
           </Link>
         </div>
 
-        {loadError ? (
+        {loading ? (
+          <p className="neighborhood-favorites-error">
+            Loading neighborhood favorites...
+          </p>
+        ) : loadError ? (
           <p className="neighborhood-favorites-error" role="alert">
             Unable to load browse menu items.
           </p>
@@ -103,7 +107,7 @@ export async function NeighborhoodFavorites() {
                     <b>{item.featured ? "★ Featured" : "Local favorite"}</b>
                   </div>
 
-                  <FavoriteCardDetails />
+                  <FavoriteCardDetails item={item} />
                 </div>
               </article>
             ))}

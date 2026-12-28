@@ -8,18 +8,9 @@ import {
   NativeSelect,
   NativeSelectOption,
 } from "@/components/ui/native-select";
+import type { BrowseMenuItem } from "@/lib/menu-item";
 
-export type BrowseMenuItem = {
-  id: string;
-  name: string;
-  category: string;
-  description: string;
-  price: number;
-  location: string;
-  vendorName: string;
-  imageUrl: string;
-  featured?: boolean;
-};
+export type { BrowseMenuItem } from "@/lib/menu-item";
 
 type BrowseMenuClientProps = {
   items: BrowseMenuItem[];
@@ -193,7 +184,7 @@ export function BrowseMenuClient({ items }: BrowseMenuClientProps) {
                   </div>
                   <b>{item.featured ? "★ Featured" : "Local favorite"}</b>
                 </div>
-                <FavoriteCardDetails />
+                <FavoriteCardDetails item={item} />
               </div>
             </article>
           ))}
