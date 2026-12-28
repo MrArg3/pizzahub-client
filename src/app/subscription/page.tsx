@@ -29,6 +29,7 @@ type SubscriptionUser = {
 export default function SubscriptionPage() {
   const [user, setUser] = useState<SubscriptionUser | null>(null);
   const [message, setMessage] = useState("");
+  const [isCheckoutPending, setIsCheckoutPending] = useState(false);
 
   useEffect(() => {
     fetch("/api/auth/profile")
@@ -54,6 +55,30 @@ export default function SubscriptionPage() {
     });
     window.dispatchEvent(new Event("pizzahub-auth-change"));
     window.location.href = "/sign-in";
+  }
+
+  async function handleCheckout() {
+    setMessage("");
+    setIsCheckoutPending(true);
+
+    try {
+      const response = await fetch("/api/stripe/create-checkout-session", {
+        method: "POST",
+        cache: "no-store",
+      });
+      const data = await response.json();
+
+      if (!response.ok || typeof data.url !== "string") {
+        throw new Error(data.error || "Unable to start Checkout.");
+      }
+
+      window.location.assign(data.url);
+    } catch (error) {
+      setMessage(
+        error instanceof Error ? error.message : "Unable to start Checkout.",
+      );
+      setIsCheckoutPending(false);
+    }
   }
 
   const displayName = user?.name || "Pizza Chef";
@@ -193,7 +218,7 @@ export default function SubscriptionPage() {
                 <h3>Premium</h3>
                 <div className="subscription-price">
                   <strong>$25</strong>
-                  <span>/ month</span>
+                  <span>/ once</span>
                 </div>
                 <p>For the shop ready to serve a little more.</p>
               </div>
@@ -208,9 +233,14 @@ export default function SubscriptionPage() {
               <Button
                 type="button"
                 className="subscription-premium-button"
-                disabled
+                disabled={isPremium || isCheckoutPending}
+                onClick={handleCheckout}
               >
-                {isPremium ? "Premium is active" : "Payment verification required"}
+                {isPremium
+                  ? "Premium is active"
+                  : isCheckoutPending
+                    ? "Opening Checkout..."
+                    : "Purchase Premium"}
                 {!isPremium ? <ArrowRight aria-hidden="true" /> : <Check aria-hidden="true" />}
               </Button>
               <p className="subscription-demo-note">
