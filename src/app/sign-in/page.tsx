@@ -21,16 +21,24 @@ export default function SignInPage() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
-    setLoading(true);
 
     const form = new FormData(event.currentTarget);
+    const password = String(form.get("password") || "");
+
+    if (password.length < 6) {
+      setError("Password must be at least 6 characters.");
+      return;
+    }
+
+    setLoading(true);
+
     try {
       const response = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           email: form.get("email"),
-          password: form.get("password"),
+          password,
         }),
       });
       const data = await response.json();
@@ -103,6 +111,8 @@ export default function SignInPage() {
                 type="password"
                 placeholder="Your password"
                 autoComplete="current-password"
+                required
+                minLength={6}
               />
             </div>
             {error && <p className="auth-error" role="alert">{error}</p>}

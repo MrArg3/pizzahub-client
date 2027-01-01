@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { ArrowRight } from "lucide-react";
 import { AuthForm } from "@/components/auth-form";
+import { authClient } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -19,6 +20,7 @@ export default function RegisterPage() {
   const router = useRouter();
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -45,6 +47,21 @@ export default function RegisterPage() {
       setError("Unable to create account. Please try again.");
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleGoogleSignUp() {
+    setError("");
+    setGoogleLoading(true);
+
+    try {
+      await authClient.signIn.social({
+        provider: "google",
+        callbackURL: "/",
+      });
+    } catch {
+      setError("Google sign-up is unavailable. Please try again.");
+      setGoogleLoading(false);
     }
   }
 
@@ -97,6 +114,8 @@ export default function RegisterPage() {
                 type="password"
                 placeholder="6+ characters, uppercase & lowercase"
                 autoComplete="new-password"
+                required
+                minLength={6}
               />
             </div>
             <div className="auth-field">
@@ -121,6 +140,19 @@ export default function RegisterPage() {
               <ArrowRight aria-hidden="true" />
             </Button>
           </AuthForm>
+          <div className="auth-divider">
+            <span>or</span>
+          </div>
+          <Button
+            className="auth-google-button"
+            type="button"
+            variant="outline"
+            onClick={handleGoogleSignUp}
+            disabled={googleLoading || loading}
+          >
+            <span aria-hidden="true">G</span>
+            {googleLoading ? "Connecting..." : "Continue with Google"}
+          </Button>
           <p className="auth-switch">
             Already one of us? <Link href="/sign-in">Sign in</Link>
           </p>
